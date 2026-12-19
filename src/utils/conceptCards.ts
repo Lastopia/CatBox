@@ -282,3 +282,41 @@ export function parseLinkCards(markdown: string, options: RenderOptions = {}): L
     };
   });
 }
+
+export type CardKind = "keyword" | "concept" | "paper";
+
+export function cardKind(type?: string): CardKind {
+  const value = type ?? "";
+  if (value.includes("关键词")) return "keyword";
+  if (value.includes("概念")) return "concept";
+  if (value.includes("论文")) return "paper";
+  return "paper";
+}
+
+function stripUnlinkedSource(markdown: string) {
+  return markdown.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]+`/g, "");
+}
+
+export function cardsReferencedByNote(markdown: string, cards: LinkCard[]) {
+  const source = stripUnlinkedSource(markdown);
+  const pattern = /(^|[^!])\[([^\]]+)\]\(([^)]*)\)/g;
+  const hits: LinkCard[] = [];
+  const seen = new Set<string>();
+  let match: RegExpExecArray | null;
+
+  while ((match = pattern.exec(source)) !== null) {
+    const text = match[2].trim().toLowerCase();
+    const href = match[3].trim().toLowerCase();
+    const card = cards.find((item) => {
+      const id = item.id.trim().toLowerCase();
+      const link = (item.link ?? "").trim().toLowerCase();
+      return text === id || (link !== "" && href === link);
+    });
+
+    if (!card || seen.has(card.id)) continue;
+    seen.add(card.id);
+    hits.push(card);
+  }
+
+  return hits;
+}

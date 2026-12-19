@@ -1,0 +1,44 @@
+/* ==========================
+   Obsidian Live Preview 大纲缩进
+   ========================== */
+
+
+/* ===== H2 ===== */
+
+.markdown-source-view.mod-cm6 .HyperMD-header-2 {
+    padding-left: 30px;
+}
+
+
+/* H2 后面的普通段落 */
+.markdown-source-view.mod-cm6 
+.cm-line:has(.HyperMD-header-2) ~ .cm-line {
+    padding-left: 30px;
+}
+
+
+/* ===== H3 ===== */
+
+.markdown-source-view.mod-cm6 .HyperMD-header-3 {
+    padding-left: 60px;
+}
+
+
+/* H3 内容 */
+.markdown-source-view.mod-cm6 
+.cm-line:has(.HyperMD-header-3) ~ .cm-line {
+    padding-left: 60px;
+}
+
+
+/* ===== H4 ===== */
+
+.markdown-source-view.mod-cm6 .HyperMD-header-4 {
+    padding-left: 90px;
+}
+
+
+.markdown-source-view.mod-cm6 
+.cm-line:has(.HyperMD-header-4) ~ .cm-line {
+    padding-left: 90px;
+}

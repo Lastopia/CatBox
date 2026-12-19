@@ -6,10 +6,11 @@ type NoteModule = {
   frontmatter: {
     date?: string;
     description?: string;
+    order?: number;
   };
 };
 
-const noteModules = import.meta.glob<NoteModule>(["../../content/notes/**/*.md", "!../../content/notes/**/_*.md"], {
+const noteModules = import.meta.glob<NoteModule>(["../../content/notes/**/*.md", "!../../content/notes/**/_*.md", "!../../content/notes/**/.obsidian/**"], {
   eager: true,
 });
 
@@ -33,12 +34,18 @@ const notes = Object.entries(noteModules)
     return {
       ...note.frontmatter,
       title: fileTitle,
+      orderValue: typeof note.frontmatter.order === "number" ? note.frontmatter.order : null,
       dateValue: noteDate && !Number.isNaN(noteDate.getTime()) ? noteDate.getTime() : 0,
       displayDate,
       href: `${base}notebooks/${slug}/`,
     };
   })
-  .sort((a, b) => b.dateValue - a.dateValue);
+  .sort((a, b) => {
+    if (a.orderValue !== null && b.orderValue !== null) return a.orderValue - b.orderValue;
+    if (a.orderValue !== null) return -1;
+    if (b.orderValue !== null) return 1;
+    return b.dateValue - a.dateValue;
+  });
 ---
 
 <BaseLayout title={`${notebook?.name ?? "笔记本"} | 猫箱`}>

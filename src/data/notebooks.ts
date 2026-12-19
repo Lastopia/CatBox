@@ -4,7 +4,7 @@ import { join } from "node:path";
 const notesDir = join(process.cwd(), "src", "content", "notes");
 
 export const notebooks = readdirSync(notesDir, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
+  .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
   .map((entry) => entry.name)
   .sort((a, b) => a.localeCompare(b, "zh-CN"))
   .map((name) => ({

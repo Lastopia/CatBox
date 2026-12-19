@@ -1,0 +1,9 @@
+[mcp_servers.gongfeng]
+command = "C:\\Users\\12235\\Desktop\\Other\\AI\\工作台\\工蜂\\release-v0.3.1\\win-unpacked\\工蜂.exe"
+args = [ "C:\\Users\\12235\\Desktop\\Other\\AI\\工作台\\工蜂\\release-v0.3.1\\win-unpacked\\resources\\app.asar\\dist-desktop\\mcp.cjs" ]
+
+[mcp_servers.gongfeng.env]
+ELECTRON_RUN_AS_NODE = "1"
+GONGFENG_CONNECTION = "C:\\Users\\12235\\AppData\\Roaming\\Gongfeng\\connection.json"
+GONGFENG_PROJECT = "1668b103-35b6-43fc-8297-20c4817b257d"
+GONGFENG_AGENT = "Codex"

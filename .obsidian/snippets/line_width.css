@@ -1,0 +1,7 @@
+.markdown-source-view.mod-cm6 .cm-sizer,
+.markdown-preview-sizer {
+    max-width: 1000px !important;
+}
+body {
+    --file-line-width: 1000px;
+}

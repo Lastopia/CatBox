@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getNotebook } from "../../data/notebooks";
-import { parseConceptCards, parseLinkCards } from "../../utils/conceptCards";
+import { cardKind, cardsReferencedByNote, parseLinkCards } from "../../utils/conceptCards";
 
 type NoteModule = {
   Content: unknown;
@@ -9,55 +9,81 @@ type NoteModule = {
     date?: string;
     description?: string;
     coreIdeas?: string[];
+    order?: number;
   };
 };
 
-function isPaperCard(type?: string) {
-  return (type ?? "").includes("论文");
-}
-
 export function getStaticPaths() {
-  const noteModules = import.meta.glob<NoteModule>(["../../content/notes/**/*.md", "!../../content/notes/**/_*.md"], {
+  const noteModules = import.meta.glob<NoteModule>(["../../content/notes/**/*.md", "!../../content/notes/**/_*.md", "!../../content/notes/**/.obsidian/**"], {
     eager: true,
   });
-  const rawNoteModules = import.meta.glob<string>("../../content/notes/**/*.md", {
+  const rawNoteModules = import.meta.glob<string>(["../../content/notes/**/*.md", "!../../content/notes/**/.obsidian/**"], {
     query: "?raw",
     import: "default",
     eager: true,
   });
-  const noteImages = import.meta.glob<string>("../../content/notes/**/*.{png,jpg,jpeg,webp,avif,gif,svg}", {
+  const noteImages = import.meta.glob<string>(["../../content/notes/**/*.{png,jpg,jpeg,webp,avif,gif,svg}", "!../../content/notes/**/.obsidian/**"], {
     query: "?url",
     import: "default",
     eager: true,
   });
 
-  return Object.entries(noteModules)
+  const entries = Object.entries(noteModules)
     .filter(([path]) => !path.split("/").at(-1)?.startsWith("_"))
     .map(([path, note]) => {
       const slug = path.replace("../../content/notes/", "").replace(/\.md$/, "");
       const notebookSlug = slug.split("/")[0] ?? "";
-      const linkCardsPath = `../../content/notes/${notebookSlug}/_链接卡片.md`;
-
-      return {
-        params: { slug },
-        props: {
-          note,
-          rawContent: rawNoteModules[path] ?? "",
-          rawLinkCards: rawNoteModules[linkCardsPath] ?? "",
-          imageUrls: Object.fromEntries(
-            Object.entries(noteImages)
-              .filter(([imagePath]) => imagePath.includes(`/notes/${notebookSlug}/`))
-              .map(([imagePath, imageUrl]) => [
-                imagePath.replace(`../../content/notes/${notebookSlug}/`, ""),
-                imageUrl,
-              ]),
-          ),
-        },
-      };
+      const title = decodeURIComponent(slug.split("/").at(-1) ?? "未命名笔记");
+      const noteDate = note.frontmatter.date ? new Date(note.frontmatter.date) : null;
+      const dateValue = noteDate && !Number.isNaN(noteDate.getTime()) ? noteDate.getTime() : 0;
+      const orderValue = typeof note.frontmatter.order === "number" ? note.frontmatter.order : null;
+      return { path, note, slug, notebookSlug, title, dateValue, orderValue };
     });
+
+  const notesByNotebook = new Map<string, typeof entries>();
+  for (const entry of entries) {
+    const list = notesByNotebook.get(entry.notebookSlug) ?? [];
+    list.push(entry);
+    notesByNotebook.set(entry.notebookSlug, list);
+  }
+  for (const list of notesByNotebook.values()) {
+    list.sort((a, b) => {
+      if (a.orderValue !== null && b.orderValue !== null) return a.orderValue - b.orderValue;
+      if (a.orderValue !== null) return -1;
+      if (b.orderValue !== null) return 1;
+      return b.dateValue - a.dateValue;
+    });
+  }
+
+  return entries.map(({ path, note, slug, notebookSlug }) => {
+    const linkCardsPath = `../../content/notes/${notebookSlug}/_链接卡片.md`;
+    const siblings = notesByNotebook.get(notebookSlug) ?? [];
+    const currentIndex = siblings.findIndex((item) => item.slug === slug);
+    const prevEntry = currentIndex > 0 ? siblings[currentIndex - 1] : null;
+    const nextEntry = currentIndex >= 0 && currentIndex < siblings.length - 1 ? siblings[currentIndex + 1] : null;
+
+    return {
+      params: { slug },
+      props: {
+        note,
+        rawContent: rawNoteModules[path] ?? "",
+        rawLinkCards: rawNoteModules[linkCardsPath] ?? "",
+        prevNote: prevEntry ? { title: prevEntry.title, slug: prevEntry.slug } : null,
+        nextNote: nextEntry ? { title: nextEntry.title, slug: nextEntry.slug } : null,
+        imageUrls: Object.fromEntries(
+          Object.entries(noteImages)
+            .filter(([imagePath]) => imagePath.includes(`/notes/${notebookSlug}/`))
+            .map(([imagePath, imageUrl]) => [
+              imagePath.replace(`../../content/notes/${notebookSlug}/`, ""),
+              imageUrl,
+            ]),
+        ),
+      },
+    };
+  });
 }
 
-const { note, rawContent, rawLinkCards, imageUrls } = Astro.props;
+const { note, rawContent, rawLinkCards, imageUrls, prevNote, nextNote } = Astro.props;
 const { Content } = note;
 const notebookSlug = Astro.params.slug?.split("/")[0] ?? "";
 const notebook = getNotebook(notebookSlug);
@@ -67,7 +93,6 @@ const noteTitle = decodeURIComponent(Astro.params.slug?.split("/").at(-1) ?? "�
 const noteDate = note.frontmatter.date ? new Date(note.frontmatter.date) : null;
 const displayDate = noteDate && !Number.isNaN(noteDate.getTime()) ? noteDate.toISOString().slice(0, 10) : "";
 const coreIdeas = note.frontmatter.coreIdeas ?? [];
-const conceptCards = parseConceptCards(rawContent);
 const resolveCardImage = (src: string) => {
   const cleanSrc = decodeURIComponent(src).replace(/\\/g, "/").replace(/^\.?\//, "");
   const fileName = cleanSrc.split("/").at(-1) ?? cleanSrc;
@@ -78,11 +103,14 @@ const resolveCardImage = (src: string) => {
   return imageUrls[cleanSrc] ?? matchedImage?.[1] ?? src;
 };
 const linkCards = parseLinkCards(rawLinkCards, { resolveImage: resolveCardImage });
-const hasPaperCards = linkCards.some((card) => isPaperCard(card.type));
+const referencedCards = cardsReferencedByNote(rawContent, linkCards);
+const usePaperDock = referencedCards.some((card) => cardKind(card.type) === "paper");
+const useConceptRail = !usePaperDock && referencedCards.some((card) => cardKind(card.type) === "concept");
+const conceptCards = linkCards.filter((card) => cardKind(card.type) === "concept");
 ---
 
 <BaseLayout title={`${noteTitle} | 猫箱`}>
-  <article class:list={["note-article", hasPaperCards && "has-link-cards"]}>
+  <article class:list={["note-article", usePaperDock && "has-link-cards"]}>
     <a class="back-link" href={`${base}notebooks/${notebookSlug}/`}>返回{notebookName}</a>
     <header>
       <p class="eyebrow">{notebookName}</p>
@@ -99,16 +127,34 @@ const hasPaperCards = linkCards.some((card) => isPaperCard(card.type));
         </ul>
       </section>
     )}
-    <div class:list={["note-reading-layout", conceptCards.length > 0 && "has-concept-cards"]}>
+    <div class:list={["note-reading-layout", useConceptRail && "has-concept-cards"]}>
       <div class="note-body-card prose">
         <Content />
+        {(prevNote || nextNote) && (
+          <nav class="note-pager" aria-label="文章翻页">
+            {prevNote ? (
+              <a class="note-pager-link is-prev" href={`${base}notebooks/${prevNote.slug}/`}>
+                <span class="note-pager-label">← 上一页</span>
+                <span class="note-pager-title">{prevNote.title}</span>
+              </a>
+            ) : (
+              <span class="note-pager-spacer" aria-hidden="true"></span>
+            )}
+            {nextNote && (
+              <a class="note-pager-link is-next" href={`${base}notebooks/${nextNote.slug}/`}>
+                <span class="note-pager-label">下一页 →</span>
+                <span class="note-pager-title">{nextNote.title}</span>
+              </a>
+            )}
+          </nav>
+        )}
       </div>
-      {conceptCards.length > 0 && (
+      {useConceptRail && (
         <aside class="concept-card-panel" aria-label="概念卡片">
           <div class="concept-card-empty" data-concept-empty>
             <p class="eyebrow">Concept</p>
             <h2>概念卡片</h2>
-            <p>点击正文里的概念标签后，这里会显示对应说明。</p>
+            <p>点击正文里的概念链接后，这里会显示对应说明。</p>
           </div>
           {conceptCards.map((card) => (
             <section class="concept-card" data-concept-card={card.id} hidden>
@@ -125,8 +171,8 @@ const hasPaperCards = linkCards.some((card) => isPaperCard(card.type));
         </aside>
       )}
     </div>
-    {hasPaperCards && (
-      <aside class="link-popover" data-paper-card-panel hidden aria-label="论文卡片">
+    {usePaperDock && (
+      <aside class="link-popover" data-paper-card-panel hidden aria-label="说明卡片">
         <p class="eyebrow" data-paper-card-type>Link</p>
         <h2 data-paper-card-title></h2>
         <div class="link-popover-meta" data-paper-card-meta hidden></div>
@@ -145,38 +191,6 @@ const hasPaperCards = linkCards.some((card) => isPaperCard(card.type));
   </article>
   {linkCards.length > 0 && (
     <script type="application/json" id="link-card-data" set:html={JSON.stringify(linkCards)} />
-  )}
-  {conceptCards.length > 0 && (
-    <script>
-      const triggers = Array.from(document.querySelectorAll(".concept-trigger"));
-      const cards = Array.from(document.querySelectorAll("[data-concept-card]"));
-      const empty = document.querySelector("[data-concept-empty]");
-
-      function showConcept(concept) {
-        let found = false;
-
-        cards.forEach((card) => {
-          const isTarget = card.getAttribute("data-concept-card") === concept;
-          card.hidden = !isTarget;
-          found = found || isTarget;
-        });
-
-        if (empty) {
-          empty.hidden = found;
-        }
-
-        triggers.forEach((trigger) => {
-          trigger.classList.toggle("is-active", trigger.getAttribute("data-concept") === concept && found);
-        });
-      }
-
-      triggers.forEach((trigger) => {
-        trigger.addEventListener("click", () => {
-          const concept = trigger.getAttribute("data-concept");
-          if (concept) showConcept(concept);
-        });
-      });
-    </script>
   )}
   {linkCards.length > 0 && (
     <script>
@@ -197,23 +211,43 @@ const hasPaperCards = linkCards.some((card) => isPaperCard(card.type));
         return (value || "").trim().toLowerCase();
       }
 
-      function isKeywordCard(card) {
-        return (card.type || "").includes("关键词");
+      function cardKindOf(card) {
+        const type = card.type || "";
+        if (type.includes("关键词")) return "keyword";
+        if (type.includes("概念")) return "concept";
+        if (type.includes("论文")) return "paper";
+        return "paper";
       }
 
       function findLinkCard(anchor) {
-        const href = anchor.getAttribute("href") || "";
-        const text = anchor.textContent || "";
+        const href = normalize(anchor.getAttribute("href") || "");
+        const text = normalize(anchor.textContent || "");
 
         return linkCards.find((card) => {
-          return normalize(card.id) === normalize(text) || normalize(card.link) === normalize(href);
+          if (normalize(card.id) === text) return true;
+          const link = normalize(card.link);
+          return link !== "" && href !== "" && link === href;
         });
       }
 
       function setActiveLink(anchor) {
-        document.querySelectorAll(".link-card-trigger").forEach((link) => {
+        document.querySelectorAll(".link-card-trigger, .concept-trigger").forEach((link) => {
           link.classList.toggle("is-active", link === anchor);
         });
+      }
+
+      function showConceptRail(concept) {
+        const cards = Array.from(document.querySelectorAll("[data-concept-card]"));
+        const empty = document.querySelector("[data-concept-empty]");
+        let found = false;
+
+        cards.forEach((item) => {
+          const isTarget = item.getAttribute("data-concept-card") === concept;
+          item.hidden = !isTarget;
+          found = found || isTarget;
+        });
+
+        if (empty) empty.hidden = found;
       }
 
       function fillKeywordCard(card, anchor) {
@@ -240,17 +274,26 @@ const hasPaperCards = linkCards.some((card) => isPaperCard(card.type));
         keywordPanel.style.left = `${Math.max(16, left)}px`;
         keywordPanel.style.top = `${Math.max(16, top)}px`;
         keywordPanel.hidden = false;
+        bindLinkTriggers(keywordBody);
       }
 
-      function fillPaperCard(card) {
+      function fillDock(card, asConcept) {
         if (!paperPanel) return;
 
-        paperType.textContent = card.type || "Link";
+        paperPanel.classList.toggle("is-concept", asConcept);
+        paperType.textContent = card.type || (asConcept ? "概念" : "论文");
         paperTitle.textContent = card.title || card.id;
-        paperUrl.href = card.link || "#";
+        const link = (card.link || "").trim();
+        if (link) {
+          paperUrl.href = link;
+          paperUrl.hidden = false;
+        } else {
+          paperUrl.removeAttribute("href");
+          paperUrl.hidden = true;
+        }
         const metaItems = [];
-        if (card.date) metaItems.push(`<span>发表时间：${card.date}</span>`);
-        if (card.authors) metaItems.push(`<span>作者：${card.authors}</span>`);
+        if (!asConcept && card.date) metaItems.push(`<span>发表时间：${card.date}</span>`);
+        if (!asConcept && card.authors) metaItems.push(`<span>作者：${card.authors}</span>`);
         paperMeta.innerHTML = metaItems.join("");
         paperMeta.hidden = metaItems.length === 0;
         paperBody.innerHTML = card.html || "";
@@ -259,21 +302,27 @@ const hasPaperCards = linkCards.some((card) => isPaperCard(card.type));
       }
 
       function bindLinkTriggers(scope = document) {
+        if (!scope) return;
         const links = Array.from(scope.querySelectorAll("a[href]"));
 
         links.forEach((anchor) => {
           const card = findLinkCard(anchor);
           if (!card || anchor.dataset.linkCardBound === "true") return;
 
+          const kind = cardKindOf(card);
           anchor.dataset.linkCardBound = "true";
-          anchor.classList.add("link-card-trigger");
+          anchor.dataset.concept = card.id;
+          anchor.classList.add(kind === "concept" ? "concept-trigger" : "link-card-trigger");
           anchor.addEventListener("click", (event) => {
             event.preventDefault();
 
-            if (isKeywordCard(card)) {
+            if (kind === "keyword") {
               fillKeywordCard(card, anchor);
+            } else if (kind === "concept" && document.querySelector("[data-concept-card]")) {
+              showConceptRail(card.id);
+              if (keywordPanel) keywordPanel.hidden = true;
             } else {
-              fillPaperCard(card);
+              fillDock(card, kind === "concept");
               if (keywordPanel) keywordPanel.hidden = true;
             }
 
@@ -283,12 +332,22 @@ const hasPaperCards = linkCards.some((card) => isPaperCard(card.type));
       }
 
       bindLinkTriggers(document.querySelector(".note-body-card"));
+      bindLinkTriggers(document.querySelector(".concept-card-panel"));
 
       document.addEventListener("click", (event) => {
         if (!keywordPanel || keywordPanel.hidden) return;
         const target = event.target;
-        if (keywordPanel.contains(target) || target.closest(".link-card-trigger")) return;
+        if (keywordPanel.contains(target) || target.closest(".link-card-trigger") || target.closest(".concept-trigger")) return;
         keywordPanel.hidden = true;
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        if (keywordPanel && !keywordPanel.hidden) {
+          keywordPanel.hidden = true;
+        } else if (paperPanel && !paperPanel.hidden) {
+          paperPanel.hidden = true;
+        }
       });
     </script>
   )}

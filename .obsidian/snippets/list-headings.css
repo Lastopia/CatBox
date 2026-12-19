@@ -1,0 +1,80 @@
+/* ==========================================
+   Obsidian Quote Block -> Normal Text
+   强制移除引用块所有视觉样式
+   ========================================== */
+
+
+/* ==========================
+   Live Preview 编辑模式
+   ========================== */
+
+
+/* 主引用行 */
+.markdown-source-view.mod-cm6 .HyperMD-quote,
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-quote {
+    border-left: 0 !important;
+    border-inline-start: 0 !important;
+    box-shadow: none !important;
+
+    padding-left: 0 !important;
+    margin-left: 0 !important;
+
+    color: inherit !important;
+    background: transparent !important;
+}
+
+
+/* 去掉引用符号 > 的视觉格式 */
+.markdown-source-view.mod-cm6 .cm-formatting-quote {
+    color: transparent !important;
+    width: 0 !important;
+    margin-right: 0 !important;
+}
+
+
+/* 引用里面文字保持正文 */
+.markdown-source-view.mod-cm6 .HyperMD-quote .cm-content,
+.markdown-source-view.mod-cm6 .HyperMD-quote .cm-line {
+    font-size: inherit !important;
+    font-weight: inherit !important;
+    font-style: normal !important;
+    color: inherit !important;
+}
+
+
+
+/* ==========================
+   阅读模式
+   ========================== */
+
+
+.markdown-preview-view blockquote {
+    border-left: 0 !important;
+    border-inline-start: 0 !important;
+    box-shadow: none !important;
+
+    padding-left: 0 !important;
+    margin-left: 0 !important;
+
+    color: inherit !important;
+    background: transparent !important;
+}
+
+
+/* 引用文字 */
+.markdown-preview-view blockquote p {
+    font-size: inherit !important;
+    font-weight: inherit !important;
+    color: inherit !important;
+}
+
+
+
+/* ==========================
+   防止主题重新添加竖线
+   ========================== */
+
+.markdown-source-view.mod-cm6 .cm-line:has(.cm-formatting-quote),
+.markdown-preview-view blockquote {
+    border-color: transparent !important;
+}

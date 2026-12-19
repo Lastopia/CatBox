@@ -1,0 +1,37 @@
+/* ===============================
+   Obsidian Outline Final Layout
+   =============================== */
+
+
+/* H2 */
+
+.markdown-source-view.mod-cm6 .HyperMD-header-2 {
+    margin-left: 25px;
+    padding-left:15px;
+    border-left:3px solid var(--interactive-accent);
+}
+
+
+/* H3 */
+
+.markdown-source-view.mod-cm6 .HyperMD-header-3 {
+    margin-left:50px;
+    padding-left:15px;
+    border-left:3px solid var(--text-accent);
+}
+
+
+/* H4 */
+
+.markdown-source-view.mod-cm6 .HyperMD-header-4 {
+    margin-left:75px;
+    padding-left:15px;
+    border-left:3px solid var(--text-muted);
+}
+
+
+/* 段落视觉缩进 */
+
+.markdown-source-view.mod-cm6 .cm-line:not(.HyperMD-header):not(.HyperMD-list-line) {
+    margin-left:0;
+}

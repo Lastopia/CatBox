@@ -1,0 +1,9 @@
+{
+  "cssTheme": "Border",
+  "theme": "system",
+  "baseFontSize": 18,
+  "enabledCssSnippets": [
+    "line_width"
+  ],
+  "showRibbon": true
+}

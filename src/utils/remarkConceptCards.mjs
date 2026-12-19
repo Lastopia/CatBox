@@ -1,18 +1,8 @@
-const imageExtensions = /\.(png|jpe?g|webp|avif|gif|svg)$/i;
-
 function textOf(node) {
   if (!node) return "";
   if (node.type === "text" || node.type === "inlineCode") return node.value ?? "";
   if (!Array.isArray(node.children)) return "";
   return node.children.map(textOf).join("");
-}
-
-function escapeHtml(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
 }
 
 function imageUrlFor(src) {
@@ -31,14 +21,13 @@ function imageUrlFor(src) {
 
 function transformTextNode(node) {
   const value = node.value ?? "";
-  const pattern = /!\[\[([^\]\n]+)\]\]|\[\[([^\]\n]+)\]\]/g;
+  const pattern = /!\[\[([^\]\n]+)\]\]/g;
   const nextNodes = [];
   let lastIndex = 0;
   let match;
 
   while ((match = pattern.exec(value)) !== null) {
     const imageSrc = match[1]?.trim();
-    const concept = match[2]?.trim();
 
     if (match.index > lastIndex) {
       nextNodes.push({
@@ -53,23 +42,7 @@ function transformTextNode(node) {
         url: imageUrlFor(imageSrc),
         alt: imageSrc,
       });
-      lastIndex = pattern.lastIndex;
-      continue;
     }
-
-    if (!concept || concept.startsWith("card:") || imageExtensions.test(concept)) {
-      nextNodes.push({
-        type: "text",
-        value: match[0],
-      });
-      lastIndex = pattern.lastIndex;
-      continue;
-    }
-
-    nextNodes.push({
-      type: "html",
-      value: `<button type="button" class="concept-trigger" data-concept="${escapeHtml(concept)}">${escapeHtml(concept)}</button>`,
-    });
 
     lastIndex = pattern.lastIndex;
   }

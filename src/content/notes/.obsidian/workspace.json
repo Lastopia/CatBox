@@ -1,0 +1,241 @@
+{
+  "main": {
+    "id": "a6dbf06b0f4f9bc8",
+    "type": "split",
+    "children": [
+      {
+        "id": "b8c9018212a38366",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "809e5a7f908cb9f8",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "量化投资/_链接卡片.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "_链接卡片"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "4195a7e7ed463434",
+    "type": "split",
+    "children": [
+      {
+        "id": "4b975f08ba0b8340",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "0ad012b9327d32fd",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "文件列表"
+            }
+          },
+          {
+            "id": "aa437990f2bdd41c",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "搜索"
+            }
+          },
+          {
+            "id": "0421630ba8e9ec55",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "书签"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "right": {
+    "id": "0a4ae25fefae3179",
+    "type": "split",
+    "children": [
+      {
+        "id": "d9030cb342b666cb",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "deaf96b27fd258b4",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "Experiment Report.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Experiment Report 的反向链接列表"
+            }
+          },
+          {
+            "id": "2480974118eae2a1",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "Experiment Report.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Experiment Report 的出链列表"
+            }
+          },
+          {
+            "id": "97bea5489f654c5c",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "标签"
+            }
+          },
+          {
+            "id": "9387f2635a1257d0",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "添加笔记属性"
+            }
+          },
+          {
+            "id": "fcd6801f584c683e",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "Experiment Report.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Experiment Report 的大纲"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:打开快速切换": false,
+      "graph:查看关系图谱": false,
+      "canvas:新建白板": false,
+      "daily-notes:打开/创建今天的日记": false,
+      "templates:插入模板": false,
+      "command-palette:打开命令面板": false,
+      "bases:新建数据库": false,
+      "media-extended:Open media": false,
+      "templater-obsidian:Templater": false
+    }
+  },
+  "active": "809e5a7f908cb9f8",
+  "lastOpenFiles": [
+    "Skill Book/MD笔记规则.md",
+    "量化投资/层级概念网络原型研究.md",
+    "量化投资/待读论文.md",
+    "量化投资/实验设计.md",
+    "量化投资/background.png",
+    "量化投资/_链接卡片.md",
+    "COMP9418 机器学习统计学/Lec5 Modelling Bayes Nets.md",
+    "量化投资/附件/Pasted image 20260603083343.png",
+    "量化投资/附件/Pasted image 20260603120318.png",
+    "量化投资/附件",
+    "量化投资/Causal-Role-SAE-论文选题备忘录.md",
+    "量化投资",
+    "Research 2 - 副本/附件/Pasted image 20260603120318.png",
+    "Research 2 - 副本/附件/Pasted image 20260603083343.png",
+    "Research 2 - 副本/附件",
+    "Research 2 - 副本/待读论文.md",
+    "Research 2 - 副本/层级概念网络原型研究.md",
+    "Research 2 - 副本/实验设计.md",
+    "Research 2 - 副本/_链接卡片.md",
+    "Research 2 - 副本/Causal-Role-SAE-论文选题备忘录.md",
+    "Research 2 - 副本/background.png",
+    "Research 2 - 副本",
+    "Research 1 - 副本",
+    "COMP9418 机器学习统计学/Lec4 Bayes Nets.md",
+    "COMP9418 机器学习统计学/Lec3.5 Probability Recap.md",
+    "COMP9418 机器学习统计学/Lec3 Probability Calculus.md",
+    "COMP9418 机器学习统计学/Lec2 Propositional logic.md",
+    "COMP9418 机器学习统计学/Lec1 Introduction.md",
+    "缓存/练习/Task1/任务1_结果描述.md",
+    "缓存/练习/Task3/data/基于OU过程的均值回归策略.md",
+    "缓存/练习/Task3/data/分红_511090.xlsx",
+    "缓存/练习/Task3/data/参考资料：配对交易与OU过程.pdf",
+    "缓存/练习/Task2/data/债券基本条款/基本条款2026-09-28(019837.SH).xlsx",
+    "缓存/练习/Task2/data/债券基本条款/基本条款2026-09-28(019789.SH).xlsx",
+    "缓存/练习/Task2/data/债券基本条款/基本条款2026-09-28(019776.SH).xlsx",
+    "缓存/练习/Task2/data/申赎清单PCF和现金差额/511130_constituent_0509_0831.md",
+    "缓存/练习/任务1_完整交付/任务1_结果描述.md",
+    "缓存/练习/机考测试_2026年10月_候选人版.md",
+    "缓存/练习/任务1_完整交付/results/task1_overview.png",
+    "缓存/练习/任务1_完整交付/任务1_自评.md",
+    "缓存/练习/任务1_完整交付/README.md",
+    "缓存/练习/任务1交付/任务1_结果描述.md",
+    "缓存/练习/任务1交付/任务1_自评.md",
+    "缓存/练习/任务1交付/results/task1_overview.png",
+    "新阿卡迪亚/素材/小红的花圃抬高方案_牛客题霸_牛客网_files/warning.png",
+    "新阿卡迪亚/缓存/2026-09-30-建筑素材补齐归档/asset_buildings_world_2560x1440.png"
+  ]
+}
