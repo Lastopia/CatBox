@@ -3,7 +3,10 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import { notebooks } from "../../data/notebooks";
 
 const base = import.meta.env.BASE_URL;
-const noteModules = import.meta.glob(["../../content/notes/**/*.md", "!../../content/notes/**/_*.md", "!../../content/notes/**/.obsidian/**"], { eager: true });
+const noteModules = import.meta.glob(
+  ["../../content/notes/**/*.md", "!../../content/notes/**/_*.md", "!../../content/notes/**/.obsidian/**"],
+  { eager: true },
+);
 const coverImages = import.meta.glob("../../content/notes/*/background.{png,jpg,jpeg,webp,avif,gif}", {
   eager: true,
   import: "default",
@@ -18,40 +21,57 @@ function getNotebookCover(slug: string) {
   const cover = Object.entries(coverImages).find(([path]) =>
     path.startsWith(`../../content/notes/${slug}/background.`),
   );
-
   return cover?.[1] as string | undefined;
 }
 
+// Ethereal muted sky / twilight spine tones harmonized with BG1.mp4
 const spineColors = [
-  "#2f7c72",
-  "#8f4f5f",
-  "#6d6aa8",
-  "#b06a3c",
-  "#557a45",
-  "#3f6f96",
-  "#a8577a",
-  "#7a6340",
+  "#5a8cb8",
+  "#9e6576",
+  "#6d79ad",
+  "#548c98",
+  "#7b8fb5",
+  "#4c7aa4",
+  "#8b6b94",
+  "#68859e",
 ];
 
 function getSpineColor(slug: string) {
   const hash = Array.from(slug).reduce((total, char) => total + char.codePointAt(0)!, 0);
-
   return spineColors[hash % spineColors.length];
 }
+
+const totalNotes = Object.keys(noteModules).length;
 ---
 
 <BaseLayout title="笔记本 | 猫箱">
-  <a class="back-link page-back" href={base}>返回首页</a>
+  <a class="back-link page-back" href={base}>← 返回首页</a>
 
   <section class="page-heading">
     <p class="eyebrow">Notebooks</p>
     <h1>笔记本</h1>
-    <p>这里不是给访客在线添加内容的地方，而是你作为网站创建者用 Markdown 慢慢写出来的博客区。</p>
+    <p>按研究专题分册沉淀论文笔记、核心概念与方向推演。</p>
   </section>
 
-  <section class="notebook-grid" aria-label="笔记本列表">
+  <div class="shelf-toolbar">
+    <p class="inline-stats" style="margin: 0;">
+      <span><strong>{notebooks.length}</strong> 册专题</span>
+      <span class="stat-dot" aria-hidden="true">·</span>
+      <span><strong>{totalNotes}</strong> 篇文章</span>
+    </p>
+    <label class="shelf-search" aria-label="筛选笔记本">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+        <path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <input type="search" placeholder="筛选笔记本…" data-shelf-search />
+    </label>
+  </div>
+
+  <section class="notebook-grid" aria-label="笔记本列表" data-notebook-grid>
     {notebooks.map((notebook) => {
       const cover = getNotebookCover(notebook.slug);
+      const count = countNotes(notebook.slug);
       const style = [
         `--book-spine-color: ${getSpineColor(notebook.slug)};`,
         cover ? `--cover-image: url("${cover}");` : "",
@@ -61,18 +81,61 @@ function getSpineColor(slug: string) {
         <a
           class:list={["notebook-card", { "has-cover": cover }]}
           href={`${base}notebooks/${notebook.slug}/`}
+          data-notebook-name={notebook.name.toLowerCase()}
           style={style}
         >
           <div class="book-face">
             <span class="book-spine"></span>
             <div class="book-cover">
-              <p class="notebook-count">{countNotes(notebook.slug)} 篇</p>
-              <h2>{notebook.name}</h2>
+              <p class="notebook-count">{count} 篇</p>
+              <div class="book-body">
+                <span class="book-rule" aria-hidden="true"></span>
+                <h2>{notebook.name}</h2>
+              </div>
             </div>
           </div>
           <div class="book-pages" aria-hidden="true"></div>
         </a>
       );
     })}
+    <p class="empty-state shelf-empty" data-shelf-empty hidden>没有找到匹配的笔记本。</p>
   </section>
+
+  <script is:inline>
+    const input = document.querySelector("[data-shelf-search]");
+    const cards = Array.from(document.querySelectorAll("[data-notebook-name]"));
+    const empty = document.querySelector("[data-shelf-empty]");
+
+    if (input) {
+      input.addEventListener("input", () => {
+        const query = input.value.trim().toLowerCase();
+        let visible = 0;
+        cards.forEach((card) => {
+          const name = card.getAttribute("data-notebook-name") || "";
+          const match = !query || name.includes(query);
+          card.hidden = !match;
+          if (match) visible += 1;
+        });
+        if (empty) empty.hidden = visible > 0;
+      });
+    }
+
+    // Subtle CSS 3D perspective tilt (±3°) — zero WebGL overhead
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (!reduceMotion) {
+      cards.forEach((card) => {
+        card.addEventListener("pointermove", (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          card.style.setProperty("--tilt-y", `${(x * 6).toFixed(2)}deg`);
+          card.style.setProperty("--tilt-x", `${(-y * 5).toFixed(2)}deg`);
+        });
+        card.addEventListener("pointerleave", () => {
+          card.style.removeProperty("--tilt-x");
+          card.style.removeProperty("--tilt-y");
+        });
+      });
+    }
+  </script>
 </BaseLayout>

@@ -113,15 +113,22 @@ const experiences: ExperienceItem[] = splitCards(getSection(aboutContent, "研�
     points: parseList(contentLines.join("\n")),
   };
 });
+
+const monogram = aboutData.title?.slice(0, 1) || "猫";
 ---
 
 <BaseLayout title={`${aboutData.title} | 猫箱`}>
-  <a class="back-link page-back" href={base}>返回首页</a>
+  <a class="back-link page-back" href={base}>← 返回首页</a>
 
   <section class="about-hero">
-    <p class="eyebrow">{aboutData.eyebrow ?? "About"}</p>
-    <h1>{aboutData.title}</h1>
-    {aboutData.description && <p>{aboutData.description}</p>}
+    <div class="about-hero-top">
+      <div class="about-monogram" aria-hidden="true">{monogram}</div>
+      <div>
+        <p class="eyebrow">{aboutData.eyebrow ?? "About"}</p>
+        <h1>{aboutData.title}</h1>
+      </div>
+    </div>
+    {aboutData.description && <p class="about-desc">{aboutData.description}</p>}
     <div class="about-links">
       {(aboutData.links ?? []).map((link) =>
         link.href ? <a href={link.href}>{link.label}</a> : <span>{link.label}</span>

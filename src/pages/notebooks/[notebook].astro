@@ -10,9 +10,10 @@ type NoteModule = {
   };
 };
 
-const noteModules = import.meta.glob<NoteModule>(["../../content/notes/**/*.md", "!../../content/notes/**/_*.md", "!../../content/notes/**/.obsidian/**"], {
-  eager: true,
-});
+const noteModules = import.meta.glob<NoteModule>(
+  ["../../content/notes/**/*.md", "!../../content/notes/**/_*.md", "!../../content/notes/**/.obsidian/**"],
+  { eager: true },
+);
 
 export function getStaticPaths() {
   return notebooks.map((notebook) => ({
@@ -30,11 +31,12 @@ const notes = Object.entries(noteModules)
     const fileTitle = decodeURIComponent(slug.split("/").at(-1) ?? "未命名笔记");
     const noteDate = note.frontmatter.date ? new Date(note.frontmatter.date) : null;
     const displayDate = noteDate && !Number.isNaN(noteDate.getTime()) ? noteDate.toISOString().slice(0, 10) : "";
+    const orderValue = typeof note.frontmatter.order === "number" ? note.frontmatter.order : null;
 
     return {
       ...note.frontmatter,
       title: fileTitle,
-      orderValue: typeof note.frontmatter.order === "number" ? note.frontmatter.order : null,
+      orderValue,
       dateValue: noteDate && !Number.isNaN(noteDate.getTime()) ? noteDate.getTime() : 0,
       displayDate,
       href: `${base}notebooks/${slug}/`,
@@ -49,29 +51,43 @@ const notes = Object.entries(noteModules)
 ---
 
 <BaseLayout title={`${notebook?.name ?? "笔记本"} | 猫箱`}>
-  <a class="back-link page-back" href={`${base}notebooks/`}>返回笔记本</a>
+  <a class="back-link page-back" href={`${base}notebooks/`}>← 返回笔记本</a>
 
   <section class="page-heading">
     <p class="eyebrow">Notebook</p>
     <h1>{notebook?.name}</h1>
     <p>{notebook?.description}</p>
+    <p class="inline-stats">
+      <span>共 <strong>{notes.length}</strong> 篇</span>
+    </p>
   </section>
 
   <section class="note-list" aria-label="文章列表">
     {notes.length === 0 ? (
       <p class="empty-state">这个笔记本还没有文章。以后新增 Markdown 文件后，这里会自动出现。</p>
     ) : (
-      notes.map((note) => (
-        <article class="note-row">
-          <div>
-            <div class="note-row-header">
-              <h2><a href={note.href}>{note.title}</a></h2>
-              {note.displayDate && <time datetime={note.displayDate}>{note.displayDate}</time>}
+      notes.map((note, index) => {
+        const isPinned = note.orderValue === 0;
+        const badge = isPinned
+          ? "置顶"
+          : note.orderValue !== null
+            ? String(note.orderValue).padStart(2, "0")
+            : String(index + 1).padStart(2, "0");
+
+        return (
+          <a class:list={["note-row", { "is-pinned": isPinned }]} href={note.href}>
+            <span class="note-row-index">{badge}</span>
+            <div class="note-row-main">
+              <h2>{note.title}</h2>
+              {note.description && <p>{note.description}</p>}
             </div>
-            {note.description && <p>{note.description}</p>}
-          </div>
-        </article>
-      ))
+            <div class="note-row-side">
+              {note.displayDate && <time datetime={note.displayDate}>{note.displayDate}</time>}
+              <span class="note-row-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+        );
+      })
     )}
   </section>
 </BaseLayout>
