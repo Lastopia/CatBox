@@ -825,16 +825,17 @@
   }
 
   .notebook-card.has-cover .book-cover {
+    border-color: rgba(242, 228, 204, 0.16);
     background:
-      linear-gradient(90deg, rgba(8, 14, 24, 0.52), rgba(8, 14, 24, 0.12) 24%),
-      linear-gradient(180deg, rgba(8, 14, 24, 0.12), rgba(8, 14, 24, 0.48)),
+      linear-gradient(90deg, rgba(24, 16, 10, 0.42), rgba(24, 16, 10, 0.04) 18%),
+      linear-gradient(180deg, rgba(24, 16, 10, 0.04) 0%, rgba(24, 16, 10, 0.34) 100%),
       var(--cover-image) center / cover;
   }
 
   .book-cover::after {
     position: absolute;
     inset: 0;
-    background: linear-gradient(120deg, rgba(255, 255, 255, 0.12) 0%, transparent 45%);
+    background: linear-gradient(125deg, rgba(255, 244, 224, 0.06) 0%, transparent 48%);
     pointer-events: none;
     content: "";
   }
@@ -873,11 +874,11 @@
     border-radius: 0 5px 5px 0;
     background: repeating-linear-gradient(
       180deg,
-      rgba(220, 232, 245, 0.56) 0,
-      rgba(220, 232, 245, 0.56) 4px,
-      rgba(120, 145, 175, 0.42) 5px
+      rgba(232, 220, 198, 0.78) 0,
+      rgba(232, 220, 198, 0.78) 4px,
+      rgba(176, 158, 132, 0.62) 5px
     );
-    box-shadow: 6px 10px 18px -6px rgba(4, 10, 20, 0.38);
+    box-shadow: 6px 10px 18px -6px rgba(12, 10, 8, 0.42);
   }
 
   .notebook-card h2,
@@ -889,34 +890,33 @@
 
   .notebook-count {
     margin: 0;
-    color: var(--ink-3);
-    font-size: 0.78rem;
-    font-weight: 650;
+    color: rgba(244, 232, 212, 0.76);
+    font-size: 0.76rem;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.04em;
   }
 
   .book-body {
     display: grid;
-    gap: 10px;
+    gap: 8px;
   }
 
   .notebook-card h2 {
     margin: 0;
-    color: var(--ink-1);
-    font-size: 1.2rem;
-    font-weight: 740;
+    color: rgba(248, 240, 224, 0.94);
+    font-size: 1.18rem;
+    font-weight: 700;
     line-height: 1.35;
     overflow-wrap: anywhere;
-    text-shadow: 0 1px 10px rgba(6, 12, 24, 0.42);
+    text-shadow: 0 1px 6px rgba(18, 12, 8, 0.52);
   }
 
   .book-rule {
     width: 24px;
-    height: 2px;
+    height: 1.5px;
     border-radius: 999px;
-    background: var(--book-spine-color, var(--sky));
-    opacity: 0.9;
+    background: rgba(242, 224, 194, 0.52);
   }
 
   .notebook-card:hover .book-face {

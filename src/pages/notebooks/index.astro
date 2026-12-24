@@ -7,7 +7,7 @@ const noteModules = import.meta.glob(
   ["../../content/notes/**/*.md", "!../../content/notes/**/_*.md", "!../../content/notes/**/.obsidian/**"],
   { eager: true },
 );
-const coverImages = import.meta.glob("../../content/notes/*/background.{png,jpg,jpeg,webp,avif,gif}", {
+const coverImages = import.meta.glob("../../content/notes/*/background.{png,jpg,jpeg,webp,avif,gif,svg}", {
   eager: true,
   import: "default",
   query: "?url",
@@ -24,16 +24,16 @@ function getNotebookCover(slug: string) {
   return cover?.[1] as string | undefined;
 }
 
-// Ethereal muted sky / twilight spine tones harmonized with BG1.mp4
+// Warm understated kraft / cowhide leather spine tones
 const spineColors = [
-  "#5a8cb8",
-  "#9e6576",
-  "#6d79ad",
-  "#548c98",
-  "#7b8fb5",
-  "#4c7aa4",
-  "#8b6b94",
-  "#68859e",
+  "#4a3829",
+  "#5a4132",
+  "#664d36",
+  "#4f4335",
+  "#574d3b",
+  "#463d34",
+  "#634436",
+  "#4e3d2f",
 ];
 
 function getSpineColor(slug: string) {
