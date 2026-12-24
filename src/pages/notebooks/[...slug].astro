@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getNotebook } from "../../data/notebooks";
-import { cardKind, cardsReferencedByNote, parseLinkCards } from "../../utils/conceptCards";
+import { parseLinkCards } from "../../utils/conceptCards";
 
 type NoteModule = {
   Content: unknown;
@@ -109,14 +109,10 @@ const resolveCardImage = (src: string) => {
   return imageUrls[cleanSrc] ?? matchedImage?.[1] ?? src;
 };
 const linkCards = parseLinkCards(rawLinkCards, { resolveImage: resolveCardImage });
-const referencedCards = cardsReferencedByNote(rawContent, linkCards);
-const usePaperDock = referencedCards.some((card) => cardKind(card.type) === "paper");
-const useConceptRail = !usePaperDock && referencedCards.some((card) => cardKind(card.type) === "concept");
-const conceptCards = linkCards.filter((card) => cardKind(card.type) === "concept");
 ---
 
 <BaseLayout title={`${noteTitle} | 猫箱`} showReadingProgress={true}>
-  <article class:list={["note-article", usePaperDock && "has-link-cards"]}>
+  <article class="note-article">
     <a class="back-link" href={`${base}notebooks/${notebookSlug}/`}>← 返回{notebookName}</a>
 
     <header>
@@ -139,7 +135,7 @@ const conceptCards = linkCards.filter((card) => cardKind(card.type) === "concept
       </section>
     )}
 
-    <div class:list={["note-reading-layout", useConceptRail && "has-concept-cards"]}>
+    <div class="note-reading-layout">
       <div class="note-body-card prose">
         <Content />
         {(prevNote || nextNote) && (
@@ -161,50 +157,25 @@ const conceptCards = linkCards.filter((card) => cardKind(card.type) === "concept
           </nav>
         )}
       </div>
-
-      {useConceptRail && (
-        <aside class="concept-card-panel" data-concept-panel aria-label="概念卡片" hidden>
-          {conceptCards.map((card) => (
-            <section class="concept-card" data-concept-card={card.id} hidden>
-              <div class="card-panel-head">
-                <p class="eyebrow">{card.type ?? "Concept"}</p>
-                <button type="button" class="card-panel-close" data-close-concept aria-label="关闭概念卡片">×</button>
-              </div>
-              <h2>{card.title}</h2>
-              {card.link && (
-                <a class="concept-card-link" href={card.link} target="_blank" rel="noreferrer">
-                  打开相关链接 ↗
-                </a>
-              )}
-              {card.html && <div class="concept-card-body" set:html={card.html} />}
-            </section>
-          ))}
-        </aside>
-      )}
     </div>
 
-    {usePaperDock && (
-      <aside class="link-popover" data-paper-card-panel hidden aria-label="说明卡片">
-        <div class="card-panel-head">
-          <p class="eyebrow" data-paper-card-type>Link</p>
-          <button type="button" class="card-panel-close" data-close-paper aria-label="关闭说明卡片">×</button>
-        </div>
-        <h2 data-paper-card-title></h2>
-        <div class="link-popover-meta" data-paper-card-meta hidden></div>
-        <a class="link-popover-url" data-paper-card-url target="_blank" rel="noreferrer">打开相关链接 ↗</a>
-        <div class="link-popover-body" data-paper-card-body></div>
-      </aside>
+    {linkCards.length > 0 && (
+      <div class="card-popover-backdrop" data-card-backdrop hidden aria-hidden="true"></div>
     )}
 
     {linkCards.length > 0 && (
-      <aside class="keyword-popover" data-keyword-card-panel hidden aria-label="关键词卡片">
+      <aside class="inline-card-popover" data-inline-card-panel hidden aria-label="卡片详情" role="dialog" aria-modal="false">
         <div class="card-panel-head">
-          <p class="eyebrow" data-keyword-card-type>Keyword</p>
-          <button type="button" class="card-panel-close" data-close-keyword aria-label="关闭关键词卡片">×</button>
+          <div class="card-panel-head-left">
+            <button type="button" class="card-panel-back" data-card-back hidden aria-label="返回上一张卡片">← 返回</button>
+            <p class="eyebrow" data-card-type>Card</p>
+          </div>
+          <button type="button" class="card-panel-close" data-card-close aria-label="关闭卡片">×</button>
         </div>
-        <h2 data-keyword-card-title></h2>
-        <a class="keyword-popover-url" data-keyword-card-url target="_blank" rel="noreferrer" hidden>打开相关链接 ↗</a>
-        <div class="keyword-popover-body" data-keyword-card-body></div>
+        <h2 data-card-title></h2>
+        <div class="link-popover-meta" data-card-meta hidden></div>
+        <a class="card-popover-url" data-card-url target="_blank" rel="noreferrer" hidden>打开相关链接 ↗</a>
+        <div class="card-popover-body" data-card-body></div>
       </aside>
     )}
   </article>
@@ -226,18 +197,19 @@ const conceptCards = linkCards.filter((card) => cardKind(card.type) === "concept
   {linkCards.length > 0 && (
     <script>
       const linkCards = JSON.parse(document.getElementById("link-card-data")?.textContent || "[]");
-      const paperPanel = document.querySelector("[data-paper-card-panel]");
-      const paperType = document.querySelector("[data-paper-card-type]");
-      const paperTitle = document.querySelector("[data-paper-card-title]");
-      const paperMeta = document.querySelector("[data-paper-card-meta]");
-      const paperUrl = document.querySelector("[data-paper-card-url]");
-      const paperBody = document.querySelector("[data-paper-card-body]");
-      const keywordPanel = document.querySelector("[data-keyword-card-panel]");
-      const keywordType = document.querySelector("[data-keyword-card-type]");
-      const keywordTitle = document.querySelector("[data-keyword-card-title]");
-      const keywordUrl = document.querySelector("[data-keyword-card-url]");
-      const keywordBody = document.querySelector("[data-keyword-card-body]");
-      const conceptPanel = document.querySelector("[data-concept-panel]");
+      const panel = document.querySelector("[data-inline-card-panel]");
+      const backdrop = document.querySelector("[data-card-backdrop]");
+      const typeEl = document.querySelector("[data-card-type]");
+      const titleEl = document.querySelector("[data-card-title]");
+      const metaEl = document.querySelector("[data-card-meta]");
+      const urlEl = document.querySelector("[data-card-url]");
+      const bodyEl = document.querySelector("[data-card-body]");
+      const backBtn = document.querySelector("[data-card-back]");
+      const closeBtn = document.querySelector("[data-card-close]");
+
+      // Stack history so clicking nested links inside a card lets the user go back smoothly
+      let cardStack = [];
+      let rootAnchor = null;
 
       function normalize(value) {
         return (value || "").trim().toLowerCase();
@@ -270,87 +242,107 @@ const conceptCards = linkCards.filter((card) => cardKind(card.type) === "concept
           });
       }
 
-      function showConceptRail(concept) {
-        const cards = Array.from(document.querySelectorAll("[data-concept-card]"));
-        let found = false;
-
-        cards.forEach((item) => {
-          const isTarget = item.getAttribute("data-concept-card") === concept;
-          item.hidden = !isTarget;
-          found = found || isTarget;
-        });
-
-        if (conceptPanel) conceptPanel.hidden = !found;
+      function isMobileViewport() {
+        return window.innerWidth <= 800;
       }
 
-      function fillKeywordCard(card, anchor) {
-        if (!keywordPanel) return;
+      function positionPopover(kind) {
+        if (!panel) return;
+        const mobile = isMobileViewport();
 
-        keywordType.textContent = card.type || "Keyword";
-        keywordTitle.textContent = card.title || card.id;
-        keywordBody.innerHTML = card.html || "";
-        const keywordLink = (card.link || "").trim();
-        if (keywordLink) {
-          keywordUrl.href = keywordLink;
-          keywordUrl.hidden = false;
-        } else {
-          keywordUrl.removeAttribute("href");
-          keywordUrl.hidden = true;
+        if (mobile || !rootAnchor) {
+          // On mobile/narrow viewports, CSS bottom-sheet takes over cleanly
+          panel.style.left = "";
+          panel.style.top = "";
+          panel.style.width = "";
+          panel.style.maxHeight = "";
+          if (backdrop) backdrop.hidden = !mobile;
+          return;
         }
 
-        // Measure first so we can clamp cleanly to viewport and flip above if near bottom
-        keywordPanel.style.visibility = "hidden";
-        keywordPanel.hidden = false;
-        const width = Math.min(360, window.innerWidth - 32);
-        keywordPanel.style.width = `${width}px`;
+        if (backdrop) backdrop.hidden = true;
 
-        const rect = anchor.getBoundingClientRect();
-        const panelHeight = Math.min(keywordPanel.offsetHeight || 220, 440);
+        const targetWidth = kind === "paper" ? 500 : kind === "concept" ? 400 : 360;
+        const width = Math.min(targetWidth, window.innerWidth - 32);
+        const maxAllowedHeight = Math.min(kind === "paper" ? 560 : 440, window.innerHeight - 96);
+
+        panel.style.width = `${width}px`;
+        panel.style.maxHeight = `${maxAllowedHeight}px`;
+
+        const rect = rootAnchor.getBoundingClientRect();
+        const panelHeight = Math.min(panel.scrollHeight || 220, maxAllowedHeight);
         const gap = 10;
 
-        let left = rect.left;
-        if (left + width > window.innerWidth - 16) {
-          left = window.innerWidth - width - 16;
-        }
-        left = Math.max(16, left);
+        // Center roughly under clicked word, clamped safely inside viewport
+        let left = rect.left + rect.width / 2 - width / 2;
+        left = Math.max(16, Math.min(left, window.innerWidth - width - 16));
 
         let top = rect.bottom + gap;
-        if (top + panelHeight > window.innerHeight - 16 && rect.top - panelHeight - gap > 16) {
+        if (top + panelHeight > window.innerHeight - 16 && rect.top - panelHeight - gap > 72) {
           top = rect.top - panelHeight - gap;
         }
-        top = Math.max(16, Math.min(top, window.innerHeight - panelHeight - 16));
+        top = Math.max(72, Math.min(top, window.innerHeight - panelHeight - 16));
 
-        keywordPanel.style.left = `${left}px`;
-        keywordPanel.style.top = `${top}px`;
-        keywordPanel.style.visibility = "";
-        bindLinkTriggers(keywordBody);
+        panel.style.left = `${left}px`;
+        panel.style.top = `${top}px`;
       }
 
-      function fillDock(card, asConcept) {
-        if (!paperPanel) return;
+      function renderTopCard() {
+        if (!panel || cardStack.length === 0) return;
+        const card = cardStack[cardStack.length - 1];
+        const kind = cardKindOf(card);
 
-        paperPanel.classList.toggle("is-concept", asConcept);
-        paperType.textContent = card.type || (asConcept ? "概念" : "论文");
-        paperTitle.textContent = card.title || card.id;
+        panel.dataset.kind = kind;
+        typeEl.textContent = card.type || (kind === "keyword" ? "关键词" : kind === "concept" ? "概念" : "论文");
+        titleEl.textContent = card.title || card.id;
+
+        const metaItems = [];
+        if (kind === "paper" && card.date) metaItems.push(`<span>发表时间：${card.date}</span>`);
+        if (kind === "paper" && card.authors) metaItems.push(`<span>作者：${card.authors}</span>`);
+        metaEl.innerHTML = metaItems.join("");
+        metaEl.hidden = metaItems.length === 0;
+
         const link = (card.link || "").trim();
         if (link) {
-          paperUrl.href = link;
-          paperUrl.hidden = false;
+          urlEl.href = link;
+          urlEl.hidden = false;
         } else {
-          paperUrl.removeAttribute("href");
-          paperUrl.hidden = true;
+          urlEl.removeAttribute("href");
+          urlEl.hidden = true;
         }
-        const metaItems = [];
-        if (!asConcept && card.date) metaItems.push(`<span>发表时间：${card.date}</span>`);
-        if (!asConcept && card.authors) metaItems.push(`<span>作者：${card.authors}</span>`);
-        paperMeta.innerHTML = metaItems.join("");
-        paperMeta.hidden = metaItems.length === 0;
-        paperBody.innerHTML = card.html || "";
-        paperPanel.hidden = false;
-        bindLinkTriggers(paperBody);
+
+        bodyEl.innerHTML = card.html || "";
+        if (backBtn) backBtn.hidden = cardStack.length <= 1;
+
+        panel.style.visibility = "hidden";
+        panel.hidden = false;
+        panel.scrollTop = 0;
+        positionPopover(kind);
+        panel.style.visibility = "";
+
+        bindLinkTriggers(bodyEl, true);
       }
 
-      function bindLinkTriggers(scope = document) {
+      function openCard(card, anchor, isNested = false) {
+        if (isNested) {
+          cardStack.push(card);
+        } else {
+          rootAnchor = anchor;
+          cardStack = [card];
+          setActiveLink(anchor);
+        }
+        renderTopCard();
+      }
+
+      function closeAllCards() {
+        cardStack = [];
+        rootAnchor = null;
+        if (panel) panel.hidden = true;
+        if (backdrop) backdrop.hidden = true;
+        setActiveLink(null);
+      }
+
+      function bindLinkTriggers(scope = document, isNested = false) {
         if (!scope) return;
         const links = Array.from(scope.querySelectorAll("a[href]"));
 
@@ -371,67 +363,55 @@ const conceptCards = linkCards.filter((card) => cardKind(card.type) === "concept
 
           anchor.addEventListener("click", (event) => {
             event.preventDefault();
-
-            if (kind === "keyword") {
-              fillKeywordCard(card, anchor);
-            } else if (kind === "concept" && document.querySelector("[data-concept-card]")) {
-              showConceptRail(card.id);
-              if (keywordPanel) keywordPanel.hidden = true;
-            } else {
-              fillDock(card, kind === "concept");
-              if (keywordPanel) keywordPanel.hidden = true;
-            }
-
-            setActiveLink(anchor);
+            openCard(card, anchor, isNested);
           });
         });
       }
 
-      bindLinkTriggers(document.querySelector(".note-body-card"));
-      bindLinkTriggers(document.querySelector(".concept-card-panel"));
+      bindLinkTriggers(document.querySelector(".note-body-card"), false);
 
-      // Close buttons
-      document.querySelectorAll("[data-close-concept]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          if (conceptPanel) conceptPanel.hidden = true;
-          setActiveLink(null);
-        });
+      backBtn?.addEventListener("click", () => {
+        if (cardStack.length > 1) {
+          cardStack.pop();
+          renderTopCard();
+        }
       });
-      document.querySelector("[data-close-paper]")?.addEventListener("click", () => {
-        if (paperPanel) paperPanel.hidden = true;
-        setActiveLink(null);
-      });
-      document.querySelector("[data-close-keyword]")?.addEventListener("click", () => {
-        if (keywordPanel) keywordPanel.hidden = true;
-        setActiveLink(null);
-      });
+
+      closeBtn?.addEventListener("click", closeAllCards);
+      backdrop?.addEventListener("click", closeAllCards);
 
       document.addEventListener("click", (event) => {
-        if (!keywordPanel || keywordPanel.hidden) return;
+        if (!panel || panel.hidden) return;
         const target = event.target;
         if (
-          keywordPanel.contains(target) ||
+          panel.contains(target) ||
           target.closest(".link-card-trigger") ||
           target.closest(".concept-trigger") ||
           target.closest(".keyword-trigger")
         ) {
           return;
         }
-        keywordPanel.hidden = true;
+        closeAllCards();
       });
 
       document.addEventListener("keydown", (event) => {
-        if (event.key !== "Escape") return;
-        if (keywordPanel && !keywordPanel.hidden) {
-          keywordPanel.hidden = true;
-        } else if (conceptPanel && !conceptPanel.hidden) {
-          conceptPanel.hidden = true;
-          setActiveLink(null);
-        } else if (paperPanel && !paperPanel.hidden) {
-          paperPanel.hidden = true;
-          setActiveLink(null);
+        if (event.key !== "Escape" || !panel || panel.hidden) return;
+        if (cardStack.length > 1) {
+          cardStack.pop();
+          renderTopCard();
+        } else {
+          closeAllCards();
         }
       });
+
+      window.addEventListener(
+        "resize",
+        () => {
+          if (!panel || panel.hidden || cardStack.length === 0) return;
+          positionPopover(cardKindOf(cardStack[cardStack.length - 1]));
+        },
+        { passive: true },
+      );
     </script>
   )}
 </BaseLayout>
