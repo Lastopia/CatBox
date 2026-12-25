@@ -1926,6 +1926,7 @@
 
   .card-popover-body p,
   .card-popover-body ul,
+  .card-popover-body ol,
   .card-popover-body blockquote,
   .card-popover-body figure {
     margin: 0 0 9px;
@@ -1935,8 +1936,13 @@
     margin-bottom: 0;
   }
 
-  .card-popover-body ul {
-    padding-left: 1.15em;
+  .card-popover-body ul,
+  .card-popover-body ol {
+    padding-left: 1.3em;
+  }
+
+  .card-popover-body li + li {
+    margin-top: 5px;
   }
 
   .card-popover-body h3 {

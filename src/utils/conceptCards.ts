@@ -56,20 +56,15 @@ function renderTextInline(markdown: string) {
 }
 
 function renderInline(markdown: string) {
-  const mathPattern = /(^|[^\\])\$([^$\n]+?)\$/g;
-  let rendered = "";
-  let lastIndex = 0;
-  let match: RegExpExecArray | null;
+  const mathPlaceholders: string[] = [];
+  const withPlaceholders = markdown.replace(/(^|[^\\])\$([^$\n]+?)\$/g, (_match, prefix, formula) => {
+    const token = `\u0000MATH${mathPlaceholders.length}\u0000`;
+    mathPlaceholders.push(renderMath(formula));
+    return `${prefix}${token}`;
+  });
 
-  while ((match = mathPattern.exec(markdown)) !== null) {
-    const prefix = match[1];
-    const formulaStart = match.index + prefix.length;
-    rendered += renderTextInline(markdown.slice(lastIndex, formulaStart));
-    rendered += renderMath(match[2]);
-    lastIndex = mathPattern.lastIndex;
-  }
-
-  return rendered + renderTextInline(markdown.slice(lastIndex));
+  const formatted = renderTextInline(withPlaceholders);
+  return formatted.replace(/\u0000MATH(\d+)\u0000/g, (_match, idx) => mathPlaceholders[Number(idx)] ?? "");
 }
 
 function renderDisplayMath(formula: string) {
@@ -86,6 +81,7 @@ function renderSimpleMarkdown(markdown: string, options: RenderOptions = {}) {
   const blocks: string[] = [];
   let paragraph: string[] = [];
   let list: string[] = [];
+  let orderedList: string[] = [];
   let quote: string[] = [];
   let displayMath: string[] | null = null;
 
@@ -101,6 +97,12 @@ function renderSimpleMarkdown(markdown: string, options: RenderOptions = {}) {
     list = [];
   };
 
+  const flushOrderedList = () => {
+    if (orderedList.length === 0) return;
+    blocks.push(`<ol>${orderedList.map((item) => `<li>${renderInline(item)}</li>`).join("")}</ol>`);
+    orderedList = [];
+  };
+
   const flushQuote = () => {
     if (quote.length === 0) return;
     blocks.push(`<blockquote><p>${renderInline(quote.join(" "))}</p></blockquote>`);
@@ -110,6 +112,7 @@ function renderSimpleMarkdown(markdown: string, options: RenderOptions = {}) {
   const flushOpenBlocks = () => {
     flushParagraph();
     flushList();
+    flushOrderedList();
     flushQuote();
   };
 
@@ -148,6 +151,7 @@ function renderSimpleMarkdown(markdown: string, options: RenderOptions = {}) {
     const imageMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
     const wikilinkImageMatch = trimmed.match(/^!\[\[([^\]]+)\]\]$/);
     const listMatch = trimmed.match(/^[-*]\s+(.+)$/);
+    const orderedListMatch = trimmed.match(/^\d+\.\s+(.+)$/);
     const quoteMatch = trimmed.match(/^>\s?(.+)$/);
 
     if (headingMatch) {
@@ -172,19 +176,30 @@ function renderSimpleMarkdown(markdown: string, options: RenderOptions = {}) {
 
     if (listMatch) {
       flushParagraph();
+      flushOrderedList();
       flushQuote();
       list.push(listMatch[1]);
+      continue;
+    }
+
+    if (orderedListMatch) {
+      flushParagraph();
+      flushList();
+      flushQuote();
+      orderedList.push(orderedListMatch[1]);
       continue;
     }
 
     if (quoteMatch) {
       flushParagraph();
       flushList();
+      flushOrderedList();
       quote.push(quoteMatch[1]);
       continue;
     }
 
     flushList();
+    flushOrderedList();
     flushQuote();
     paragraph.push(trimmed);
   }
